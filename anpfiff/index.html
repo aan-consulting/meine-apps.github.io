@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anpfiff ist umgezogen</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#06090a;color:#eef2ec;font:17px/1.5 system-ui,sans-serif}
+main{max-width:32rem;padding:24px}
+h1{margin:0 0 12px;font-size:1.7rem}
+button,a.go{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:1px solid #3a4a40;border-radius:12px;background:#121a17;color:#eef2ec;font:inherit;text-align:left;cursor:pointer}
+a.go{background:#c6ff3d;color:#06090a;border:0;text-align:center;font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Anpfiff ist umgezogen</h1>
+<div id="info" hidden>
+<p>Auf diesem Gerät sind noch Turniere unter der alten Adresse gespeichert. Sichere sie hier und lade sie in der neuen App über „Importieren (JSON)“.</p>
+<div id="list"></div>
+</div>
+<a class="go" id="go" href="https://aan-consulting.github.io/anpfiff/">Zur neuen Adresse</a>
+</main>
+<script>
+(function () {
+  // Suchteil und Hash mitnehmen, damit Live-, Schiri- und Zuschauer-Links weiter funktionieren
+  var ziel = 'https://aan-consulting.github.io/anpfiff/' + location.search + location.hash;
+  document.getElementById('go').href = ziel;
+  var liste = [];
+  try { var d = JSON.parse(localStorage.getItem('anpfiff:v1')); if (d && Array.isArray(d.list)) liste = d.list; } catch (e) { }
+  if (location.hash || !liste.length) { location.replace(ziel); return; }
+  liste.forEach(function (t) {
+    var b = document.createElement('button');
+    b.textContent = 'Sichern: ' + (t.name || 'Turnier');
+    b.onclick = function () {
+      var k = Object.assign({}, t); delete k.live;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'anpfiff', v: 1, tournament: k }, null, 1)], { type: 'application/json' }));
+      a.download = (String(t.name || 'turnier').toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'turnier') + '.json';
+      a.click();
+      b.textContent = 'Gesichert: ' + (t.name || 'Turnier');
+    };
+    document.getElementById('list').appendChild(b);
+  });
+  document.getElementById('info').hidden = false;
+})();
+</script>
+</body>
+</html>
